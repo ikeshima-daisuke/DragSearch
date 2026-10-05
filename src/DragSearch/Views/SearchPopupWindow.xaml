@@ -1,0 +1,80 @@
+<Window x:Class="DragSearch.Views.SearchPopupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DragSearch"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Focusable="False"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="Manual">
+    <Window.Resources>
+        <!-- 配色は表示のたびに code-behind がライト / ダークで差し替える -->
+        <SolidColorBrush x:Key="ChipBackground" Color="#F9F9F9" />
+        <SolidColorBrush x:Key="ChipHover" Color="#EDEDED" />
+        <SolidColorBrush x:Key="ChipBorder" Color="#E0E0E0" />
+        <SolidColorBrush x:Key="ChipGlyph" Color="#0067C0" />
+
+        <!-- ツールバーの中のボタン。Background を Transparent にしないとヒットテストに当たらない -->
+        <Style x:Key="ToolbarButton" TargetType="Border">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource ChipHover}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ToolbarGlyph" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Foreground" Value="{DynamicResource ChipGlyph}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <!-- ボタン側でヒットテストを完結させる(グリフが手前に来て MouseLeftButtonUp を横取りしないように) -->
+            <Setter Property="IsHitTestVisible" Value="False" />
+        </Style>
+    </Window.Resources>
+    <!-- 影の分だけ余白を取る。窓は OS の最小幅で横に伸びるため、ツールバーは左上に固定する -->
+    <Grid x:Name="ChipHost" Margin="8">
+        <Border x:Name="Toolbar"
+                HorizontalAlignment="Left" VerticalAlignment="Top"
+                CornerRadius="8"
+                BorderThickness="1"
+                BorderBrush="{DynamicResource ChipBorder}"
+                Background="{DynamicResource ChipBackground}"
+                Padding="2">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.28" />
+            </Border.Effect>
+            <StackPanel Orientation="Horizontal">
+                <!-- 虫眼鏡(U+E721)。位置は今までどおり左端で変えない -->
+                <Border x:Name="SearchButton"
+                        Style="{StaticResource ToolbarButton}"
+                        MouseLeftButtonUp="SearchButton_MouseLeftButtonUp">
+                    <TextBlock Text="&#xE721;" Style="{StaticResource ToolbarGlyph}" />
+                </Border>
+                <!-- コピー(U+E8C8) -->
+                <Border x:Name="CopyButton"
+                        Style="{StaticResource ToolbarButton}"
+                        MouseLeftButtonUp="CopyButton_MouseLeftButtonUp">
+                    <TextBlock Text="&#xE8C8;" Style="{StaticResource ToolbarGlyph}" />
+                </Border>
+                <!-- 貼り付け(U+E77F) -->
+                <Border x:Name="PasteButton"
+                        Style="{StaticResource ToolbarButton}"
+                        MouseLeftButtonUp="PasteButton_MouseLeftButtonUp">
+                    <TextBlock Text="&#xE77F;" Style="{StaticResource ToolbarGlyph}" />
+                </Border>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

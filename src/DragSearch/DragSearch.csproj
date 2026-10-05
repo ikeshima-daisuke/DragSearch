@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>DragSearch</AssemblyName>
+    <RootNamespace>DragSearch</RootNamespace>
+    <Version>0.1.0</Version>
+    <Product>DragSearch</Product>
+    <Description>文字をマウスでドラッグして選択すると Windows 11 風デザインの小さなツールバーがカーソル付近に現れ、虫眼鏡で Google Chrome での Google 検索、コピーでクリップボードへの取り込み、貼り付けで選択範囲の置き換えができる Windows 常駐アプリ。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- トレイアイコン(承認済み: 2026-09-14) -->
+    <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
+  </ItemGroup>
+
+  <!-- 再ビルド時に実行中インスタンスが exe をロックしてビルドが失敗するのを防ぐため、先に終了させる。
+       起動していないときの taskkill の失敗は無視する -->
+  <Target Name="KillRunningApp" BeforeTargets="BeforeBuild" Condition="'$(OS)' == 'Windows_NT'">
+    <Exec Command="taskkill /IM $(AssemblyName).exe /F" IgnoreExitCode="true" StandardOutputImportance="low" StandardErrorImportance="low" IgnoreStandardErrorWarningFormat="true" />
+  </Target>
+
+</Project>
