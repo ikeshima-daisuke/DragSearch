@@ -2,6 +2,10 @@
 
 スコープ外だが拾う価値のある項目。消化は `/backlog`。
 
+## 運用
+
+- [ ] 配布 zip の作成を自動化する。v0.1.0 は手作業(自己完結の単一 exe を publish → zip → `gh release create`)。タグの push で GitHub Actions が zip を作って Releases に載せる形にすれば `/release` だけで済む。README の zip 名(`DragSearch-v0.1.0-win-x64.zip`)も版ごとに直さずに済む書き方にする (2026-10-06, /wrap F9)
+
 ## 機能
 
 - [ ] 翻訳ボタン: 虫眼鏡の隣に翻訳ボタンを並べ、選択文字を Google 翻訳のページで開く(2026-09-14 の要件確認で見送り)
