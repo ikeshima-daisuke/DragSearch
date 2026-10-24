@@ -9,6 +9,7 @@ internal static partial class SearchTargetResolver
     public const int MaxQueryLength = 500;
 
     private const string SearchPrefix = "https://www.google.com/search?q=";
+    private const string YouTubeSearchPrefix = "https://www.youtube.com/results?search_query=";
 
     /// <summary>空白だけなら null。</summary>
     public static Uri? Resolve(string? selectedText)
@@ -26,6 +27,21 @@ internal static partial class SearchTargetResolver
             return direct;
         }
 
+        return BuildSearchUri(SearchPrefix, trimmed);
+    }
+
+    /// <summary>選択文字を YouTube で検索する URL にする。URL でも開かずに検索語として扱う。空白だけなら null。</summary>
+    public static Uri? ResolveYouTube(string? selectedText)
+    {
+        if (string.IsNullOrWhiteSpace(selectedText))
+        {
+            return null;
+        }
+        return BuildSearchUri(YouTubeSearchPrefix, selectedText.Trim());
+    }
+
+    private static Uri BuildSearchUri(string prefix, string trimmed)
+    {
         string query = WhitespaceRun().Replace(trimmed, " ");
         if (query.Length > MaxQueryLength)
         {
@@ -33,7 +49,7 @@ internal static partial class SearchTargetResolver
             int cut = char.IsHighSurrogate(query[MaxQueryLength - 1]) ? MaxQueryLength - 1 : MaxQueryLength;
             query = query[..cut];
         }
-        return new Uri(SearchPrefix + Uri.EscapeDataString(query));
+        return new Uri(prefix + Uri.EscapeDataString(query));
     }
 
     [GeneratedRegex(@"\s+")]

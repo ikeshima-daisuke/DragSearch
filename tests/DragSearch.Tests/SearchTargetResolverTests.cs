@@ -81,3 +81,48 @@ public class SearchTargetResolverTests
         Assert.StartsWith("https://www.google.com/search?q=", uri!.AbsoluteUri);
     }
 }
+
+public class SearchTargetResolverYouTubeTests
+{
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   \r\n\t ")]
+    public void BlankInput_ReturnsNull(string? input)
+    {
+        Assert.Null(SearchTargetResolver.ResolveYouTube(input));
+    }
+
+    [Fact]
+    public void PlainText_BecomesYouTubeSearchUrl()
+    {
+        var uri = SearchTargetResolver.ResolveYouTube("  foo\r\n bar  ");
+
+        Assert.Equal("https://www.youtube.com/results?search_query=foo%20bar", uri!.AbsoluteUri);
+    }
+
+    [Fact]
+    public void Japanese_IsPercentEncodedAsUtf8()
+    {
+        var uri = SearchTargetResolver.ResolveYouTube("虫眼鏡");
+
+        Assert.Equal("https://www.youtube.com/results?search_query=%E8%99%AB%E7%9C%BC%E9%8F%A1", uri!.AbsoluteUri);
+    }
+
+    [Fact]
+    public void UrlText_IsSearchedNotOpened()
+    {
+        var uri = SearchTargetResolver.ResolveYouTube("https://example.com/a");
+
+        Assert.StartsWith("https://www.youtube.com/results?search_query=", uri!.AbsoluteUri);
+    }
+
+    [Fact]
+    public void LongText_IsTruncatedToMaxQueryLength()
+    {
+        var uri = SearchTargetResolver.ResolveYouTube(new string('a', SearchTargetResolver.MaxQueryLength + 50));
+
+        Assert.Equal(
+            "https://www.youtube.com/results?search_query=" + new string('a', SearchTargetResolver.MaxQueryLength),
+            uri!.AbsoluteUri);
+    }
+}

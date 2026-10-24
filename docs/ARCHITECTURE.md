@@ -2,7 +2,7 @@
 
 ## 概要
 
-文字をマウスでドラッグして選択すると Windows 11 風デザインの小さなツールバーがカーソル付近に現れる Windows 常駐アプリ。虫眼鏡をクリックすると選択した文字を Google Chrome で Google 検索し、コピーをクリックすると選択した文字をクリップボードへ残し、貼り付けをクリックすると選択範囲をクリップボードの内容で置き換える。
+文字をマウスでドラッグして選択すると Windows 11 風デザインの小さなツールバーがカーソル付近に現れる Windows 常駐アプリ。虫眼鏡をクリックすると選択した文字を Google Chrome で Google 検索し、動画アイコンをクリックすると YouTube 検索し、コピーをクリックすると選択した文字をクリップボードへ残し、貼り付けをクリックすると選択範囲をクリップボードの内容で置き換える。
 
 ## 構成図
 
@@ -13,16 +13,17 @@ graph TD
     Tray --> Startup[StartupRegistration<br/>Run キーへの登録]
     Hook[MouseHook<br/>低レベルマウスフック・専用スレッド] -->|押下 / 移動 / 離す| Detector[DragSelectionDetector<br/>ドラッグ / ダブル・トリプルクリック選択の判定]
     Detector -->|選択が終わった位置| Placement[PopupPlacement<br/>画面内に収まる表示位置]
-    Placement --> Popup[SearchPopupWindow<br/>Win11 風ツールバー<br/>虫眼鏡 / コピー / 貼り付け]
+    Placement --> Popup[SearchPopupWindow<br/>Win11 風ツールバー<br/>虫眼鏡 / YouTube / コピー / 貼り付け]
     Dismiss[PopupDismissPolicy<br/>ツールバーを消す条件] --> Popup
     Theme[ThemeDetector<br/>ライト / ダーク] --> Popup
     Popup -->|虫眼鏡クリック| Grabber[SelectedTextGrabber.GrabAsync<br/>Ctrl+C で選択文字を取得し元に戻す]
+    Popup -->|YouTube クリック| Grabber
     Popup -->|コピークリック| Copy[SelectedTextGrabber.CopyAsync<br/>Ctrl+C を送るだけ・書き戻さない]
     Popup -->|貼り付けクリック| Paste[KeyboardShortcut.SendCtrl<br/>Ctrl+V を送る]
     Grabber --> Port[ClipboardPort<br/>Ctrl+C の送信・クリップボードの読み書き]
     Copy --> Port
     Port --> Key[KeyboardShortcut<br/>Ctrl+キー の INPUT 列を組み立てて送る]
-    Grabber --> Resolver[SearchTargetResolver<br/>URL ならそのまま / それ以外は Google 検索 URL]
+    Grabber --> Resolver[SearchTargetResolver<br/>URL ならそのまま / それ以外は Google 検索 URL<br/>ResolveYouTube は常に YouTube 検索 URL]
     Resolver --> Launcher[BrowserLauncher<br/>Chrome を App Paths で解決、無ければ既定ブラウザ]
     Locator[ChromeLocator<br/>レジストリから chrome.exe を探す] --> Launcher
 ```
@@ -42,9 +43,9 @@ graph TD
 | `Services/PopupDismissPolicy.cs` | 純粋 | 小窓の外での押下・ホイール・表示からの経過時間でアイコンを消すかを判定する |
 | `Services/ThemeDetector.cs` | 境界 | レジストリ `Personalize\AppsUseLightTheme` からライト / ダークを読む |
 | `Services/ScreenInfo.cs` | 境界 | 座標が属するモニターの作業領域と DPI を返す |
-| `Views/PopupAction.cs` | 定数 | ツールバーのどのボタンが押されたか(`Search` / `Copy` / `Paste`)。小窓が投げ、`App` が振り分ける |
+| `Views/PopupAction.cs` | 定数 | ツールバーのどのボタンが押されたか(`Search` / `YouTube` / `Copy` / `Paste`)。小窓が投げ、`App` が振り分ける |
 | `Services/KeyboardShortcut.cs` | 純粋 + 境界 | Ctrl+キー のショートカットを前面アプリへ送る。押下・解放の `INPUT` 列を組み立てる `BuildCtrlChord` は純粋でテストする(Ctrl の解放漏れは他アプリを壊すため)。`SendCtrl` が `SendInput` を呼び、途中までしか入らなければ押したキーだけを逆順に解放し直す(入った分を除いて最大3回)。解放しきれたら `InvalidOperationException`、しきれなければ `StuckKeysException` を投げ、`App` がトレイから、押されたままの可能性があるキーを名指しして押し直すよう知らせる。送信関数を差し替えられるので、送り直しの流れもテストする |
-| `Views/SearchPopupWindow.xaml(.cs)` | 表示 | 虫眼鏡・コピー・貼り付けを横に並べた小窓。`WS_EX_NOACTIVATE` + `WM_MOUSEACTIVATE` → `MA_NOACTIVATE` でクリックしてもフォーカスを奪わない。角丸・影・ライト/ダーク配色。窓は OS の最小幅で横に伸びるためツールバーは左上固定、押下判定はツールバー本体の実測矩形だけで、本体の外は `WM_NCHITTEST` → `HTTRANSPARENT` でクリックを下へ通す |
+| `Views/SearchPopupWindow.xaml(.cs)` | 表示 | 虫眼鏡・YouTube・コピー・貼り付けを横に並べた小窓。`WS_EX_NOACTIVATE` + `WM_MOUSEACTIVATE` → `MA_NOACTIVATE` でクリックしてもフォーカスを奪わない。角丸・影・ライト/ダーク配色。窓は OS の最小幅で横に伸びるためツールバーは左上固定、押下判定はツールバー本体の実測矩形だけで、本体の外は `WM_NCHITTEST` → `HTTRANSPARENT` でクリックを下へ通す |
 | `Services/ClipboardPort.cs` | 境界 | `IClipboardPort` とその実装。Ctrl+C の送信(`KeyboardShortcut`)・`GetClipboardSequenceNumber`・WPF の `Clipboard` での全形式の退避・テキストの読み取り・履歴除外印付きの書き戻しを薄く包む。順序や待ち方の判断は持たない |
 | `Services/SelectedTextGrabber.cs` | 純粋(境界と時計は注入) | 送った Ctrl+C の結果が出るまで待つ(`SettleTimeout` = 3 秒。変化を見たらすぐ進む)。時間切れや送信の失敗は送った Ctrl+C の取り消しにならないので、待ちきるまで戻らない — 戻ると `App` の在荷フラグが外れ、次の操作が遅れて届くコピーと競合する。`ClipboardPort` で Ctrl+C を送り、`GetClipboardSequenceNumber` の変化を待つ。検索用の `GrabAsync` はテキストを読んだうえで退避しておいた元の内容(全形式)を履歴除外印付きで書き戻す。コピー用の `CopyAsync` は退避も書き戻しもせず、前面アプリが書いた内容をそのまま残す |
 | `Services/SearchTargetResolver.cs` | 純粋 | 空白除去・改行の空白化・長さ制限。`http(s)://` の URL ならそのまま、それ以外は `https://www.google.com/search?q=` を組み立てる |
@@ -121,3 +122,4 @@ graph TD
 - Ctrl+C で取得した選択文字が ClipFlow などのクリップボード履歴に記録される問題(ClipFlow は除外印を見ていない。UI Automation 方式で根本解決するか、ClipFlow 側で除外印を尊重するか)
 - Esc キーでアイコンを消すにはキーボードフックがもう1本要る(初版では寿命タイマーとクリックで代替)
 - ダブルクリックで虫眼鏡がまれに出ない(再現条件不明。BACKLOG に観測記録)
+- 2026-10-24: YouTube 検索ボタンを追加。虫眼鏡の右隣(動画 U+E714)。取得は虫眼鏡と同じ `GrabAsync`、URL 化だけ `SearchTargetResolver.ResolveYouTube` で分ける。URL を選んでも YouTube の検索語として扱う(YouTube 上で開きたい場面は虫眼鏡側で足りる)。検索先は `youtube.com/results?search_query=`

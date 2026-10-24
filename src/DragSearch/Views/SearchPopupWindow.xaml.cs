@@ -8,7 +8,7 @@ using static DragSearch.Services.NativeMethods;
 namespace DragSearch.Views;
 
 /// <summary>
-/// 虫眼鏡・コピー・貼り付けを並べた小窓。表示とクリック通知だけを担当する。
+/// 虫眼鏡・YouTube・コピー・貼り付けを並べた小窓。表示とクリック通知だけを担当する。
 /// クリックしてもフォーカスを奪わない(奪うと Ctrl+C の送り先が自分になる)。
 /// </summary>
 public partial class SearchPopupWindow : Window
@@ -114,6 +114,8 @@ public partial class SearchPopupWindow : Window
     private static SolidColorBrush Brush(string hex) => new((Color)ColorConverter.ConvertFromString(hex));
 
     private void SearchButton_MouseLeftButtonUp(object sender, MouseButtonEventArgs e) => Raise(e, PopupAction.Search);
+
+    private void YouTubeButton_MouseLeftButtonUp(object sender, MouseButtonEventArgs e) => Raise(e, PopupAction.YouTube);
 
     private void CopyButton_MouseLeftButtonUp(object sender, MouseButtonEventArgs e) => Raise(e, PopupAction.Copy);
 

@@ -165,6 +165,13 @@ public partial class App : Application
                         _launcher.Open(uri);
                     }
                     break;
+                case PopupAction.YouTube:
+                    string? ytText = await _grabber.GrabAsync();
+                    if (SearchTargetResolver.ResolveYouTube(ytText) is { } ytUri)
+                    {
+                        _launcher.Open(ytUri);
+                    }
+                    break;
                 // ボタンを増やして振り分けを書き忘れたら、黙って検索されるのではなくログに残す
                 default:
                     throw new ArgumentOutOfRangeException(nameof(action), action, "未対応のボタンです");

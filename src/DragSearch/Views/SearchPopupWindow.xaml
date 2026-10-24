@@ -62,6 +62,12 @@
                         MouseLeftButtonUp="SearchButton_MouseLeftButtonUp">
                     <TextBlock Text="&#xE721;" Style="{StaticResource ToolbarGlyph}" />
                 </Border>
+                <!-- YouTube 検索(動画 U+E714) -->
+                <Border x:Name="YouTubeButton"
+                        Style="{StaticResource ToolbarButton}"
+                        MouseLeftButtonUp="YouTubeButton_MouseLeftButtonUp">
+                    <TextBlock Text="&#xE714;" Style="{StaticResource ToolbarGlyph}" />
+                </Border>
                 <!-- コピー(U+E8C8) -->
                 <Border x:Name="CopyButton"
                         Style="{StaticResource ToolbarButton}"
