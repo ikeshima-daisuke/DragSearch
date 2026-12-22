@@ -5,6 +5,7 @@
 ## 運用
 
 - [ ] 配布 zip の作成を自動化する。v0.1.0 は手作業(自己完結の単一 exe を publish → zip → `gh release create`)。タグの push で GitHub Actions が zip を作って Releases に載せる形にすれば `/release` だけで済む。README の zip 名(`DragSearch-v0.1.0-win-x64.zip`)も版ごとに直さずに済む書き方にする (2026-10-06, /wrap F9)
+- [ ] 新しい版を出す(`/release`)。配布中の v0.1.0 には YouTube ボタン(b90b584)が入っていないのに、README はボタン4つと説明している (2026-12-22, claude-config の /soudan 試運転で発見)
 
 ## 機能
 
