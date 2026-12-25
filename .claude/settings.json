@@ -43,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v jq >/dev/null 2>&1 || exit 0; f=$(jq -r '.tool_input.file_path // empty'); case \"$f\" in *.cs) dotnet format whitespace --folder --include \"$f\" >/dev/null 2>&1 || true ;; esac"
+            "command": "command -v jq >/dev/null 2>&1 || exit 0; f=$(jq -r '.tool_input.file_path // empty'); s=\"$HOME/.claude/scripts/in-project.sh\"; [ ! -f \"$s\" ] || bash \"$s\" \"$f\" || exit 0; case \"$f\" in *.cs) dotnet format whitespace --folder --include \"$f\" >/dev/null 2>&1 || true ;; esac"
           }
         ]
       }
